@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a3a38">
+<meta name="description" content="هاير - حساب أيام الشغل والمستحقات لكل شخص">
+<title>هاير | حساب أيام الشغل</title>
+<link rel="preload" href="font-400-ar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%230f766e%22/%3E%3Cpath d=%22M20 46V18M20 32h11M31 46V18%22 stroke=%22white%22 stroke-width=%226%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-main">
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand">
+      <span class="logo">هاير</span>
+      <span class="brand-sub">حساب أيام الشغل</span>
+    </div>
+    <a class="icon-btn" href="admin.html" aria-label="صفحة الأدمن" title="صفحة الأدمن">
+      <i data-lucide="settings"></i>
+    </a>
+  </div>
+
+  <div class="grand">
+    <div class="grand-cell">
+      <span class="grand-label">إجمالي الأسبوع</span>
+      <span class="grand-value"><b id="grandWeek" data-value="0">0</b><i>ج</i></span>
+    </div>
+    <span class="grand-sep" aria-hidden="true"></span>
+    <div class="grand-cell">
+      <span class="grand-label">إجمالي الشهر</span>
+      <span class="grand-value"><b id="grandMonth" data-value="0">0</b><i>ج</i></span>
+    </div>
+  </div>
+</header>
+
+<div class="weekbar">
+  <button class="week-arrow" id="prevWeek" type="button" aria-label="الأسبوع اللي فات">
+    <i data-lucide="chevron-right"></i>
+  </button>
+  <div class="week-mid">
+    <div class="week-range" id="weekRange">—</div>
+    <button class="week-now" id="weekNow" type="button" hidden>ارجع للأسبوع الحالي</button>
+  </div>
+  <button class="week-arrow" id="nextWeek" type="button" aria-label="الأسبوع الجاي">
+    <i data-lucide="chevron-left"></i>
+  </button>
+</div>
+
+<p class="list-hint" id="listHint" hidden>دوس على اسم أي شخص يظهرلك جدول حضوره وغيابه</p>
+
+<main class="list" id="peopleList"></main>
+
+<div class="empty" id="emptyState" hidden>
+  <div class="empty-ico"><i data-lucide="users"></i></div>
+  <p class="empty-title">لسه مفيش حد متسجل</p>
+  <p class="empty-sub">افتح صفحة الأدمن وضيف أول شخص، وبعدها تقدر تحسب أيامه من هنا بضغطة.</p>
+  <a class="btn-primary" href="admin.html">صفحة الأدمن</a>
+</div>
+
+<footer class="foot">
+  <span>الجمعة راحة · اليوم <b id="defaultDay">250</b> ج · السبت <b id="defaultSat">350</b> ج</span>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="lenis.min.js"></script>
+<script src="motion.min.js"></script>
+<script src="lucide.min.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
