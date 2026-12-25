@@ -199,7 +199,21 @@
   });
 
   /* ---------- حسابات ---------- */
-  function viewStart() { return HS.addDays(HS.startOfWeek(new Date()), weekOffset * 7); }
+  function cairoToday(now) {
+    var parts = new Intl.DateTimeFormat('en', {
+      timeZone: 'Africa/Cairo',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric'
+    }).formatToParts(now || new Date());
+    var date = {};
+    parts.forEach(function (part) {
+      if (part.type !== 'literal') date[part.type] = Number(part.value);
+    });
+    return new Date(date.year, date.month - 1, date.day);
+  }
+
+  function viewStart() { return HS.addDays(HS.startOfWeek(cairoToday()), weekOffset * 7); }
 
   function daysWord(n) {
     if (n === 0) return 'مفيش أيام';
@@ -498,7 +512,7 @@
     var week = HS.weekDates(start);
     var month = HS.monthDates(start);
     var settings = data.settings;
-    var today = HS.startOfDay(new Date());
+    var today = cairoToday();
 
     animateNumber(els.grandWeek, HS.grandTotal(data.people, week, settings), !firstPaint);
     animateNumber(els.grandMonth, HS.grandTotal(data.people, month, settings), !firstPaint);
@@ -746,7 +760,7 @@
   });
 
   $('exportWeek').addEventListener('click', function () {
-    var week = HS.weekDates(new Date());
+    var week = HS.weekDates(cairoToday());
     var rows = [];
     rows.push(['هاير - أسبوع من ' + HS.fmtDate(week[0]) + ' إلى ' + HS.fmtDate(week[6])]);
     var head = ['الاسم'];
@@ -755,7 +769,7 @@
     head.push('الإجمالي (ج)');
     rows.push(head);
 
-    var today = HS.startOfDay(new Date());
+    var today = cairoToday();
     data.people.forEach(function (p) {
       var r = [p.name];
       week.forEach(function (d) {
@@ -780,7 +794,7 @@
   });
 
   $('exportMonth').addEventListener('click', function () {
-    var month = HS.monthDates(new Date());
+    var month = HS.monthDates(cairoToday());
     var label = HS.MONTHS[month[0].getMonth()] + ' ' + month[0].getFullYear();
     var rows = [];
     rows.push(['هاير - شهر ' + label]);
