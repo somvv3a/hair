@@ -3,27 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a3a38">
-<meta name="description" content="هاير - حساب أيام الشغل والمستحقات لكل شخص">
-<title>هاير | حساب أيام الشغل</title>
+<meta name="theme-color" content="#0a1b3d">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="هاير - إدارة أيام الشغل والحساب">
+<title>هاير | إدارة الأيام والحساب</title>
 <link rel="preload" href="font-400-ar.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%230f766e%22/%3E%3Cpath d=%22M20 46V18M20 32h11M31 46V18%22 stroke=%22white%22 stroke-width=%226%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%231d4ed8%22/%3E%3Cpath d=%22M20 46V18M20 32h11M31 46V18%22 stroke=%22white%22 stroke-width=%226%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="page-main">
+<body class="page-admin">
 
 <header class="app-header">
   <div class="header-top">
     <div class="brand">
       <span class="logo">هاير</span>
-      <span class="brand-sub">حساب أيام الشغل</span>
+      <span class="brand-sub">إدارة الأيام والحساب</span>
     </div>
-    <a class="icon-btn" href="admin.html" aria-label="صفحة الأدمن" title="صفحة الأدمن">
-      <i data-lucide="settings"></i>
-    </a>
+    <button class="icon-btn" id="lockBtn" type="button" hidden aria-label="اقفل الصفحة" title="اقفل الصفحة">
+      <i data-lucide="lock"></i>
+    </button>
   </div>
 
-  <div class="grand">
+  <div class="grand" id="grand" hidden>
     <div class="grand-cell">
       <span class="grand-label">إجمالي الأسبوع</span>
       <span class="grand-value"><b id="grandWeek" data-value="0">0</b><i>ج</i></span>
@@ -36,29 +37,110 @@
   </div>
 </header>
 
-<div class="weekbar">
-  <button class="week-arrow" id="prevWeek" type="button" aria-label="الأسبوع اللي فات">
-    <i data-lucide="chevron-right"></i>
-  </button>
-  <div class="week-mid">
-    <div class="week-range" id="weekRange">—</div>
-    <button class="week-now" id="weekNow" type="button" hidden>ارجع للأسبوع الحالي</button>
+<main class="admin-main">
+
+  <section class="card gate" id="gate" hidden>
+    <div class="gate-ico"><i data-lucide="lock"></i></div>
+    <h1 class="gate-title">هاير</h1>
+    <p class="gate-sub">الصفحة دي خاصة بيك. اكتب كلمة السر عشان تدخل.</p>
+    <form id="gateForm" autocomplete="off">
+      <div class="stack">
+        <label class="field">
+          <span>كلمة السر</span>
+          <input id="pw" type="password" required autocomplete="current-password" enterkeyhint="go">
+        </label>
+        <p class="err" id="gateErr" hidden></p>
+        <button class="btn-primary" type="submit">
+          <i data-lucide="log-in"></i><span>دخول</span>
+        </button>
+      </div>
+    </form>
+    <p class="gate-note">البيانات محفوظة على المتصفح ده على الجهاز اللي بتفتح منه.</p>
+  </section>
+
+  <div id="panel" hidden>
+
+    <div class="weekbar">
+      <button class="week-arrow" id="prevWeek" type="button" aria-label="الأسبوع اللي فات">
+        <i data-lucide="chevron-right"></i>
+      </button>
+      <div class="week-mid">
+        <div class="week-range" id="weekRange">—</div>
+        <button class="week-now" id="weekNow" type="button" hidden>ارجع للأسبوع الحالي</button>
+      </div>
+      <button class="week-arrow" id="nextWeek" type="button" aria-label="الأسبوع الجاي">
+        <i data-lucide="chevron-left"></i>
+      </button>
+    </div>
+
+    <p class="list-hint" id="listHint" hidden>دوس على اسم أي شخص تشوف جدوله وتعدّل بياناته، ودوس على أي يوم تحوّله بين حاضر وغايب.</p>
+
+    <div class="list" id="peopleList"></div>
+
+    <div class="empty" id="emptyState" hidden>
+      <div class="empty-ico"><i data-lucide="users"></i></div>
+      <p class="empty-title">لسه مفيش حد متسجل</p>
+      <p class="empty-sub">ضيف أول شخص من الفورم اللي تحت، وبعدها تقدر تحسب أيامه من هنا بضغطة.</p>
+    </div>
+
+    <section class="card">
+      <h2><i data-lucide="user-plus"></i><span>ضيف شخص</span></h2>
+      <form id="addForm" class="stack" autocomplete="off">
+        <label class="field">
+          <span>الاسم</span>
+          <input id="newName" type="text" maxlength="40" required placeholder="مثال: محمد">
+        </label>
+        <div class="row2">
+          <label class="field">
+            <span>سعر اليوم</span>
+            <input id="newDay" type="number" inputmode="numeric" min="0" step="5" placeholder="250">
+          </label>
+          <label class="field">
+            <span>سعر السبت</span>
+            <input id="newSat" type="number" inputmode="numeric" min="0" step="5" placeholder="350">
+          </label>
+        </div>
+        <p class="hint">سيب السعر فاضي لو هياخد السعر الافتراضي.</p>
+        <button class="btn-primary" type="submit">
+          <i data-lucide="plus"></i><span>ضيف</span>
+        </button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2><i data-lucide="wallet"></i><span>الأسعار الافتراضية</span></h2>
+      <form id="settingsForm" class="stack">
+        <div class="row2">
+          <label class="field">
+            <span>اليوم العادي</span>
+            <input id="setDay" type="number" inputmode="numeric" min="0" step="5" required>
+          </label>
+          <label class="field">
+            <span>السبت</span>
+            <input id="setSat" type="number" inputmode="numeric" min="0" step="5" required>
+          </label>
+        </div>
+        <p class="hint">دي الأسعار اللي بتتطبق على أي حد مش ليه سعر خاص. الجمعة راحة ومش بتتحسب.</p>
+        <button class="btn-primary" type="submit">
+          <i data-lucide="check"></i><span>حفظ الأسعار</span>
+        </button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2><i data-lucide="archive"></i><span>النسخ والتصدير</span></h2>
+      <p class="hint">البيانات متخزنة في المتصفح ده بس. نزّل نسخة احتياطية قبل ما تغيّر التليفون أو تمسح بيانات المتصفح.</p>
+      <div class="btn-grid">
+        <button class="btn-soft" id="exportJson" type="button"><i data-lucide="download"></i><span>نسخة احتياطية JSON</span></button>
+        <button class="btn-soft" id="importBtn" type="button"><i data-lucide="upload"></i><span>استرجاع من نسخة</span></button>
+        <button class="btn-soft" id="exportWeek" type="button"><i data-lucide="file-spreadsheet"></i><span>CSV للأسبوع</span></button>
+        <button class="btn-soft" id="exportMonth" type="button"><i data-lucide="file-spreadsheet"></i><span>CSV للشهر</span></button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </section>
+
   </div>
-  <button class="week-arrow" id="nextWeek" type="button" aria-label="الأسبوع الجاي">
-    <i data-lucide="chevron-left"></i>
-  </button>
-</div>
-
-<p class="list-hint" id="listHint" hidden>دوس على اسم أي شخص يظهرلك جدول حضوره وغيابه</p>
-
-<main class="list" id="peopleList"></main>
-
-<div class="empty" id="emptyState" hidden>
-  <div class="empty-ico"><i data-lucide="users"></i></div>
-  <p class="empty-title">لسه مفيش حد متسجل</p>
-  <p class="empty-sub">افتح صفحة الأدمن وضيف أول شخص، وبعدها تقدر تحسب أيامه من هنا بضغطة.</p>
-  <a class="btn-primary" href="admin.html">صفحة الأدمن</a>
-</div>
+</main>
 
 <footer class="foot">
   <span>الجمعة راحة · اليوم <b id="defaultDay">250</b> ج · السبت <b id="defaultSat">350</b> ج</span>
@@ -70,6 +152,6 @@
 <script src="motion.min.js"></script>
 <script src="lucide.min.js"></script>
 <script src="store.js"></script>
-<script src="app.js"></script>
+<script src="admin.js"></script>
 </body>
 </html>
